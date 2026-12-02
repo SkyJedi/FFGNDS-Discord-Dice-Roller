@@ -44,6 +44,8 @@ const commands = [
     new SlashCommandBuilder().setName('stats').setDescription('Shows server and member stats.'),
     new SlashCommandBuilder().setName('feedback').setDescription('Send feedback about this bot.'),
     new SlashCommandBuilder().setName('chipin').setDescription('Get a link to chip in and support this bot.'),
+    // /forget takes no options - it opens a private button menu (modules/forget.js)
+    new SlashCommandBuilder().setName('forget').setDescription('Delete the data this bot keeps about you or this server.'),
 
     // SW / Genesys only
     new SlashCommandBuilder().setName('character').setDescription('Simple character stat manager (SWRPG/Genesys channels).'),

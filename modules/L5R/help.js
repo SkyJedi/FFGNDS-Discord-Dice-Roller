@@ -39,6 +39,7 @@ const help = (interaction) => {
 				.addFields({ name: `/poly`, value: 'Rolls any combination of polyhedral dice.' })
 				.addFields({ name: `/ver`, value: 'Displays bot version.' })
 				.addFields({ name: `/help`, value: 'Displays help for topics.' })
+				.addFields({ name: `/forget`, value: 'Deletes the data this bot keeps about you (or, for server admins, the whole server).' })
 				.addFields({ name: `/roll`, value: 'Rolls any combination of L5R dice.' })
 				.addFields({ name: `/keep`, value: `ie /keep input:12 - keeps the first, second, and discards the rest of the dice.` })
 				.addFields({ name: `/add`, value: `ie /add input:ww - adds specified dice to previous dicepool.` })

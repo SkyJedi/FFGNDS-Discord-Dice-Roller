@@ -6,6 +6,7 @@ const { Client, Options, Partials, GatewayIntentBits, EmbedBuilder, Colors } = r
 const token = require('./env').required('DISCORD_TOKEN');
 const handlers = require('./handlers');
 const emoji = require('./modules/emoji');
+const forget = require('./modules/forget');
 
 const ClientOptions = {
     makeCache: Options.cacheWithLimits({
@@ -61,7 +62,13 @@ client.on('interactionCreate', interaction => handlers.onInteraction({ interacti
 client.on('clientReady', async () => {
     const count = await emoji.loadEmojis(client).catch((error) => logError('loadEmojis', error));
     if (count !== undefined) console.log(`Loaded ${count} application emoji`);
+    forget.startSweeper(client);
 });
+
+//removed from a server: its data is kept 30 days (an accidental kick loses nothing), then deleted by
+//modules/forget.js's sweep. Added back within that time: the deletion is called off.
+client.on('guildDelete', (guild) => forget.markRemoved(client, guild).catch((error) => logError('guildDelete', error)));
+client.on('guildCreate', (guild) => forget.unmarkRemoved(client, guild).catch((error) => logError('guildCreate', error)));
 
 client.on('threadCreate', async (thread) => {
         if (thread.joinable) await thread.join().catch((error) => logError('threadCreate', error));

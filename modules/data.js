@@ -1,10 +1,21 @@
 const { db } = require('../firestore');
 const { prefix } = require('../config.json');
 
+//per-user data that expires: each write sets expireAt 30 days ahead, and Firestore's TTL policy on
+//the "Data" collection group (field expireAt) deletes it after that. TTL can lag by a day or so,
+//so readData also treats an expired entry as gone.
+const EXPIRING = ['diceResult', 'trackDraft'];
+const EXPIRE_DAYS = 30;
+const expireAt = (now = Date.now()) => new Date(now + EXPIRE_DAYS * 24 * 60 * 60 * 1000);
+const isExpired = (doc, now = Date.now()) => {
+    const at = doc.data().expireAt;
+    return Boolean(at) && (at.toDate ? at.toDate() : at).getTime() <= now;
+};
+
 const readData = async (client, message, dataSet) => {
     let dbRef = getDbRef(client, message, dataSet);
     let doc = await dbRef.get();
-    if (!doc.exists) {
+    if (!doc.exists || (EXPIRING.includes(dataSet) && isExpired(doc))) {
         if (dataSet === 'channelEmoji') return 'swrpg';
         //legacy per-guild prefix, kept only so we can detect and redirect users still on the old ! commands
         if (dataSet === 'prefix') return prefix;
@@ -31,7 +42,8 @@ const writeData = (client, message, dataSet, data, merge = false) => {
     //(see modules/functions.js for the full explanation)
     const main = require('../index');
     let dbRef = getDbRef(client, message, dataSet);
-    return dbRef.set({ [dataSet]: data }, { merge }).catch((error) => main.logError('writeData', error));
+    const fields = EXPIRING.includes(dataSet) ? { [dataSet]: data, expireAt: expireAt() } : { [dataSet]: data };
+    return dbRef.set(fields, { merge }).catch((error) => main.logError('writeData', error));
 };
 
 const getDbRef = (client, message, dataSet) => {
@@ -55,5 +67,6 @@ const getDbRef = (client, message, dataSet) => {
     return dbRef;
 };
 
+exports.EXPIRING = EXPIRING;
 exports.readData = readData;
 exports.writeData = writeData;

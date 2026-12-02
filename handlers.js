@@ -31,6 +31,7 @@ const onComponent = async ({ interaction, client }) => {
     if (interaction.customId.startsWith('init:')) return swInitiativeComponent({ interaction, client });
     if (interaction.customId.startsWith('reroll:')) return swRerollComponent({ interaction, client });
     if (interaction.customId.startsWith('l5rreroll:')) return l5rRerollComponent({ interaction, client });
+    if (interaction.customId.startsWith('forget:')) return modules.forget.forgetComponent({ interaction, client });
     if (interaction.customId === modules.feedback.MODAL_ID) return modules.feedback.onFeedbackSubmit(interaction, 'D1-C3');
 };
 
@@ -42,6 +43,8 @@ const onInteraction = async ({ interaction, client }) => {
     if (interaction.commandName === 'feedback') return interaction.showModal(modules.feedback.feedbackModal());
     //one private line with no emoji or embed, so it needs none of the checks below either
     if (interaction.commandName === 'chipin') return chipIn(interaction);
+    //private plain-text menu with buttons (modules/forget.js), works in any channel mode
+    if (interaction.commandName === 'forget') return modules.forget.forgetCommand(interaction);
 
     //check to see if external emoji and embeds can be used (not applicable in DMs)
     if (interaction.guild && interaction.channel) {
