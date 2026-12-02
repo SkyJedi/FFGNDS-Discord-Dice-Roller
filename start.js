@@ -13,6 +13,9 @@ process.on('uncaughtException', (error) => console.error('Uncaught exception in 
 
 manager.spawn().catch(console.error);
 
+//heartbeat for Docker's health check (health.js): are all shards still connected to Discord?
+require('./health').watchShards(manager);
+
 manager.on('shardCreate', (shard) => {
 
     shard.on('death', (process) => {
