@@ -1,6 +1,6 @@
 {
   "name": "edge-of-the-empire-dice-roller",
-  "version": "3.7.3",
+  "version": "3.7.4",
   "description": "Discord dice roller for EotE, AoR, FnD, Genesys, and L5R role playing games.",
   "main": "index.js",
   "repository": {
@@ -20,7 +20,7 @@
   },
   "scripts": {
     "start": "node start.js",
-    "test": "node tools/upload-emoji.test.js && node --test test/forget.test.js test/health.test.js test/commands.test.js",
+    "test": "node tools/upload-emoji.test.js && node --test tools/cleanup-old-entries.test.js test/forget.test.js test/health.test.js test/commands.test.js",
     "debug": "nodemon start.js",
     "deploy-commands": "node deploy-commands.js",
     "deploy-commands-sharding": "node deploy-commands-sharding.js",
