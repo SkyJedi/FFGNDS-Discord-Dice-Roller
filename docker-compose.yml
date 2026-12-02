@@ -4,6 +4,12 @@ services:
     restart: unless-stopped
     # D1 spawns ~13 shard processes; ~1.9 GB seen for the whole tree on the server
     mem_limit: 2560m
+    # cap the container log at 3 files of 10 MB (a size limit, not an age limit)
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     # Secrets (Discord token, Firebase fields) are read from .env at runtime, not baked into the image.
     # Compose refuses to start without it.
     env_file: .env
